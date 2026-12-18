@@ -664,8 +664,8 @@ class BoatReactor:
                 "Negligible diffusion may no longer be a valid assumption"
             )
         var_names += [
-            "Flow Tube Wall Diffusion Correction ",
-            "\n(must be small to neglect for boat reactor)",
+            ("Flow Tube Wall Diffusion Correction "
+            "\n(must be small to neglect for boat reactor)"),
         ]
         var += [diff_corr * 100]
         var_fmts += [".1f"]
@@ -707,7 +707,7 @@ class BoatReactor:
                 self.N_eff_Shw_FT,
                 self.Kn_FT,
                 gamma_wall,
-                self.residence_time,
+                exposure_length / self.flow_velocity,
             )
             var_names += ["Estimated Wall Loss (upper limit)"]
             var += [reactant_wall_loss * 100]
