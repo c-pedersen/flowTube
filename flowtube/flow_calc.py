@@ -412,6 +412,48 @@ def carrier_gas_mean_free_path(
     )
 
 
+def minimum_injector_annular_flow_velocity_ratio(
+    R_1: float,
+    R_2: float,
+) -> float:
+    """
+    Calculate the ratio of max to mean flow velocity in annular flow
+    to prevent injector jet effects (Li et al., ACP, 2020). This is
+    used to calculate the minimum carrier flow velocity and rate.
+
+    The minimum ratio of possible in max to mean annular flow is 1.5 
+    which yeilds a minimum ratio of annualar to injector flow velocity 
+    of 1.33. Thus, valid range of the function is 1.0 <= x <= 1.33. A 
+    conservative estimate of 1.33 could be used.
+
+    Args:
+        R_1 (float): Inner radius of the annular flow (cm).
+        R_2 (float): Outer radius of the annular flow (cm).
+
+    Returns:
+        float: Ratio of max to mean flow velocity in annular flow.
+    """
+    if R_1 >= R_2:
+        raise ValueError("R_1 must be less than R_2")
+
+    # ratio of max to mean flow velocity in the injector (Rogers, 1992)
+    flow_velocity_injector_ratio = 2
+
+    # ratio of max to mean flow velocity in annular flow (eq. A2 inLi et al., ACP, 2020)
+    # radius at which the maximum flow velocity occurs in annular flow
+    r = np.sqrt((R_2**2 - R_1**2) / (2 * np.log(R_2 / R_1)))
+    u_max = (R_1**2 - r**2) + (R_2**2 - R_1**2) * np.log(r / R_1) / np.log(R_2 / R_1)
+    u_mean = (
+        np.pi
+        / 2
+        * (R_2**4 - R_1**4 - (R_2**2 - R_1**2) ** 2 / np.log(R_2 / R_1))
+        / (np.pi * (R_2**2 - R_1**2))
+    )
+    flow_velocity_annualar_ratio = u_max / u_mean
+
+    return flow_velocity_injector_ratio / flow_velocity_annualar_ratio
+
+
 ### KPS Method Calculations ###
 def N_eff_Shw(
     z_star: float,

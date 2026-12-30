@@ -22,6 +22,9 @@ Citations:
     International Reviews in Aerosol Physics and Chemistry. Pergamon,
     p. 1. https://doi.org/10.1016/B978-0-08-016674-2.50006-6
 
+    Rogers, D. F.: Laminar flow analysis, Cambridge University Press,
+    Edinburgh Building, Cambridge, 422 pp., 1992.
+
     Tang, M.J., Cox, R.A., Kalberer, M., 2014. Compilation and
     evaluation of gas phase diffusion coefficients of reactive trace
     gases in the atmosphere: volume 1. Inorganic compounds. Atmos. Chem.
@@ -339,21 +342,32 @@ class CoatedWallReactor:
         var_fmts += [".1f"]
         units += ["sccm"]
 
-        ### Total Reactant Flow Velocity ###
-        total_reactant_flow_velocity = flow_calc.sccm_to_velocity(
+        ### Total Reactant/Injector Flow Velocity ###
+        self.injector_flow_velocity = flow_calc.sccm_to_velocity(
             self, total_reactant_FR, self.injector_ID
         )
 
         ### Minimum Carrier Flow Velocity & Rate ###
-        # to prevent effect mentioned in Li et al., ACP, 2020
+        # to prevent injector jet effects (Li et al., ACP, 2020)
         if not np.isnan(self.insert_OD):
+            min_ratio = flow_calc.minimum_injector_annular_flow_velocity_ratio(
+                self.injector_OD / 2, self.insert_ID / 2
+            )
             var_names += ["Minimum Carrier Flow Rate (accounting for insert)"]
         else:
+            min_ratio = flow_calc.minimum_injector_annular_flow_velocity_ratio(
+                self.injector_OD / 2, self.FT_ID / 2
+            )
             var_names += ["Minimum Carrier Flow Rate"]
 
-        min_carrier_flow_velocity = total_reactant_flow_velocity * 1.33
+        min_carrier_flow_velocity = self.injector_flow_velocity * min_ratio
         min_carrier_FR = flow_calc.ccm_to_sccm(
             self, min_carrier_flow_velocity * preinjector_net_cross_section * 60
+        )
+        self.carrier_flow_velocity = (
+            flow_calc.sccm_to_ccm(self, self.carrier_FR)
+            / preinjector_net_cross_section
+            * 60
         )
         var += [min_carrier_FR]
         var_fmts += [".1f"]

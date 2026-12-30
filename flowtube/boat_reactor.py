@@ -328,14 +328,17 @@ class BoatReactor:
 
         # Minimum Carrier Flow Velocity & Rate
         # - to prevent effect mentioned in Li et al., ACP, 2020
-        min_carrier_flow_velocity = total_reactant_flow_velocity * 1.33
+        min_ratio = flow_calc.minimum_injector_annular_flow_velocity_ratio(
+            self.injector_OD / 2, self.FT_ID / 2
+        )
+        min_carrier_flow_velocity = total_reactant_flow_velocity * min_ratio
         min_carrier_FR = flow_calc.ccm_to_sccm(
             self,
             min_carrier_flow_velocity
             * (self.net_cross_section - tools.cross_sectional_area(self.injector_OD))
             * 60,
         )
-        var_names += ["Minimum Carrier Flow Rate"]
+        var_names += ["Minimum Carrier Flow Rate (based on no boat, use caution)"]
         var += [min_carrier_FR]
         var_fmts += [".1f"]
         units += ["sccm"]
@@ -664,8 +667,10 @@ class BoatReactor:
                 "Negligible diffusion may no longer be a valid assumption"
             )
         var_names += [
-            ("Flow Tube Wall Diffusion Correction "
-            "\n(must be small to neglect for boat reactor)"),
+            (
+                "Flow Tube Wall Diffusion Correction "
+                "\n(must be small to neglect for boat reactor)"
+            ),
         ]
         var += [diff_corr * 100]
         var_fmts += [".1f"]

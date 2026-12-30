@@ -376,7 +376,10 @@ class AerosolFlowReactor:
 
         ### Minimum Carrier Flow Velocity & Rate ###
         # to prevent effect mentioned in Li et al., ACP, 2020
-        min_carrier_flow_velocity = total_reactant_flow_velocity * 1.33
+        min_ratio = flow_calc.minimum_injector_annular_flow_velocity_ratio(
+            self.injector_OD / 2, self.FT_ID / 2
+        )
+        min_carrier_flow_velocity = total_reactant_flow_velocity * min_ratio
         min_carrier_FR = flow_calc.ccm_to_sccm(
             self, min_carrier_flow_velocity * preinjector_net_cross_section * 60
         )

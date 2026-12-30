@@ -5,7 +5,8 @@ Changelog
 -------------------
 - Fixed surface area calculation for coated wall reactors (not used in any calculations—for reference only)
 - Fixed formatting issue with boat reactor output
-- Uptaked wall loss computation in boat reactor to be over exposure length instead of whole reactor length
+- Updated wall loss computation in boat reactor to be over exposure length instead of whole reactor length
+- Added more precise carrier to injector flow velocity ratio calculation
 
 1.5.0
 -------------------
